@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container-xl" style="max-width:880px">
+  <div class="page-head"><a href="{% url back %}" class="small"><i class="bi bi-arrow-left"></i> Back</a><h1>{{ title }}</h1></div>
+  <div class="glass glass-pad glow-edge p-4">
+    <form method="post" novalidate data-testid="campus-form">{% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <button class="btn btn-neon mt-4" data-testid="campus-form-submit"><i class="bi bi-check2"></i> Save</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

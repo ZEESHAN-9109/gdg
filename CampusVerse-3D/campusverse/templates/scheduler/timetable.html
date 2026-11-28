@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Timetable{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div class="reveal">
+      <span class="eyebrow">Smart Class Scheduler</span>
+      <h1>{% if room %}Room {{ room.name }} · {{ room.building.name }}{% else %}My timetable{% endif %}</h1>
+      <p>{% if room %}Full campus schedule for this classroom.{% else %}Classes, live sessions and highlighted free periods. Tap a free period to book it.{% endif %}</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'scheduler:class_create' %}" class="btn btn-neon" data-testid="timetable-add-class"><i class="bi bi-plus-lg"></i> Add class</a>
+      <a href="{% url 'scheduler:smart' %}" class="btn btn-ghost" data-testid="timetable-smart-link"><i class="bi bi-magic"></i> Smart slots</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-4"><div class="glass glass-pad h-100 next-class-card" data-testid="timetable-next-class">
+      <span class="eyebrow">Next upcoming class</span>
+      {% if next_session %}<h3 class="h5 mt-2 mb-1">{{ next_session.subject }}</h3>
+        <div class="small text-muted">{{ next_session.date|date:"D d M" }} · {{ next_session.start_time|time:"H:i" }} · {{ next_session.classroom }}</div>
+        <div class="d-flex justify-content-between align-items-center mt-2"><a class="small" href="{% url 'campus:map' %}?highlight={{ next_session.classroom.building.slug }}" data-testid="timetable-next-map"><i class="bi bi-box"></i> Show on 3D map</a>
+          <span class="countdown sm" data-countdown="{{ next_session.start_dt|date:'c' }}" data-live-text="IN SESSION"></span></div>
+      {% else %}<p class="small text-muted mt-2 mb-0">Nothing scheduled ahead.</p>{% endif %}
+    </div></div>
+    <div class="col-lg-8"><form class="glass glass-pad h-100" method="get" data-testid="timetable-filter-form">
+      <input type="hidden" name="view" value="{{ view }}"><input type="hidden" name="date" value="{{ anchor|date:'Y-m-d' }}">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4"><label class="form-label">Subject</label>{{ form.subject }}</div>
+        <div class="col-md-3"><label class="form-label">Classroom</label>{{ form.classroom }}</div>
+        <div class="col-md-3"><label class="form-label">Day</label>{{ form.day }}</div>
+        <div class="col-md-2 d-flex gap-1"><button class="btn btn-neon w-100" data-testid="timetable-filter-apply"><i class="bi bi-funnel"></i></button><a href="?view={{ view }}" class="btn btn-ghost" data-testid="timetable-filter-clear"><i class="bi bi-x-lg"></i></a></div>
+      </div>
+      <div class="small text-muted mt-2 mono">{{ total }} classes in view{% if overlaps %} · <span class="text-warning" data-testid="timetable-overlap-count">{{ overlaps }} overlapping</span>{% endif %}</div>
+    </form></div>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group" role="group">
+      <a href="?view=day&date={{ anchor|date:'Y-m-d' }}&{{ filter_qs }}" class="btn btn-ghost {% if view == 'day' %}active text-cyan{% endif %}" data-testid="timetable-view-day">Daily</a>
+      <a href="?view=week&date={{ anchor|date:'Y-m-d' }}&{{ filter_qs }}" class="btn btn-ghost {% if view == 'week' %}active text-cyan{% endif %}" data-testid="timetable-view-week">Weekly</a>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <a class="btn btn-ghost btn-sm" href="?view={{ view }}&date={{ prev|date:'Y-m-d' }}&{{ filter_qs }}" data-testid="timetable-prev"><i class="bi bi-chevron-left"></i></a>
+      <span class="mono small" data-testid="timetable-range">{% if view == 'day' %}{{ anchor|date:"l d M Y" }}{% else %}Week of {{ columns.0.date|date:"d M" }}{% endif %}</span>
+      <a class="btn btn-ghost btn-sm" href="?view={{ view }}&{{ filter_qs }}" data-testid="timetable-today">Today</a>
+      <a class="btn btn-ghost btn-sm" href="?view={{ view }}&date={{ next|date:'Y-m-d' }}&{{ filter_qs }}" data-testid="timetable-next"><i class="bi bi-chevron-right"></i></a>
+    </div>
+  </div>
+
+  <div class="week-grid{% if columns|length == 1 %} single{% endif %}" data-testid="timetable-grid">
+    {% for col in columns %}
+    <section class="glass day-col{% if col.is_today %} is-today{% endif %}" data-testid="day-column-{{ col.date|date:'Y-m-d' }}">
+      <div class="day-head"><span class="dname">{{ col.date|date:"l" }}{% if col.is_today %} <span class="pulse-dot ms-1"></span>{% endif %}</span><span class="ddate">{{ col.date|date:"d M" }}</span></div>
+      <div class="small text-muted mono mb-2">{{ col.count }} class{{ col.count|pluralize:"es" }} · {{ col.free }}m free</div>
+      {% include "includes/timeline.html" with timeline=col.timeline day=col.date %}
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

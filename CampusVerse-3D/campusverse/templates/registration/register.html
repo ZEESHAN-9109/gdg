@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="container-xl auth-shell">
+  <div class="row justify-content-center"><div class="col-lg-8 reveal">
+    <div class="glass glass-pad glow-edge p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3 mb-4"><div class="id-scanner"><i class="bi bi-person-plus"></i></div>
+        <div><h1 class="h3 mb-0">Create your CampusVerse ID</h1><span class="text-muted small">New accounts start as students; administrators can grant faculty access.</span></div></div>
+      <form method="post" novalidate data-testid="register-form">
+        {% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <button class="btn btn-neon w-100 mt-4 py-2" data-testid="register-submit-button"><i class="bi bi-rocket-takeoff"></i> Activate account</button>
+      </form>
+      <p class="text-center small text-muted mt-4 mb-0">Already registered? <a href="{% url 'accounts:login' %}" data-testid="register-login-link">Log in</a></p>
+    </div>
+  </div></div>
+</div>
+{% endblock %}

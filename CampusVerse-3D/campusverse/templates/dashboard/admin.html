@@ -1,0 +1,38 @@
+{% extends "dashboard/_layout.html" %}
+{% block role_label %}Administrator command center{% endblock %}
+{% block role_intro %}Oversee users, campus buildings, events, timetables and lost-and-found moderation.{% endblock %}
+{% block role_panels %}
+<div class="row g-3 mt-1">
+  <div class="col-lg-4"><div class="glass glass-pad h-100" data-testid="admin-overview">
+    <h3 class="panel-title mb-3"><i class="bi bi-shield-check"></i> System status</h3>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Students</span><b class="mono">{{ role_counts.student|default:0 }}</b></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Faculty</span><b class="mono">{{ role_counts.faculty|default:0 }}</b></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Administrators</span><b class="mono">{{ role_counts.admin|default:0 }}</b></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Buildings / rooms</span><b class="mono">{{ buildings|length }} / {{ room_count }}</b></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Pending claims</span><b class="mono text-warning">{{ pending_claims }}</b></div>
+    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Hidden reports</span><b class="mono">{{ hidden_reports }}</b></div>
+    <div class="d-flex justify-content-between mb-3"><span class="text-muted">Timetable integrity</span>{% if conflict_free %}<span class="badge-cv badge-green" data-testid="admin-conflict-status">No double bookings</span>{% else %}<span class="badge-cv badge-red" data-testid="admin-conflict-status">Conflicts found</span>{% endif %}</div>
+    <div class="d-grid gap-2">
+      <a class="btn btn-ghost btn-sm" href="{% url 'accounts:users' %}" data-testid="admin-manage-users"><i class="bi bi-people"></i> Users &amp; roles</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'campus:manage' %}" data-testid="admin-manage-campus"><i class="bi bi-buildings"></i> Buildings &amp; classrooms</a>
+      <a class="btn btn-ghost btn-sm" href="{% url 'lostfound:moderation' %}" data-testid="admin-moderation"><i class="bi bi-shield-exclamation"></i> Moderate lost &amp; found</a>
+    </div>
+  </div></div>
+  <div class="col-lg-4"><div class="glass glass-pad h-100" data-testid="admin-heatmap">
+    <h3 class="panel-title mb-3"><i class="bi bi-thermometer-half"></i> Campus activity heatmap</h3>
+    {% for b in buildings %}
+      <a class="heat-row link-row px-1 py-1 mb-1" href="{{ b.get_absolute_url }}"><span class="small text-truncate">{{ b.name }}</span>
+        <span class="heat-bar"><span class="heat-{{ b.heat }}" style="width:{{ b.heat_pct }}%"></span></span><span class="small mono text-end">{{ b.activity }}</span></a>
+    {% endfor %}
+  </div></div>
+  <div class="col-lg-4"><div class="glass glass-pad h-100" data-testid="admin-moderation-queue">
+    <div class="panel-head"><h3 class="panel-title"><i class="bi bi-inboxes"></i> Latest reports</h3><a href="{% url 'lostfound:moderation' %}" class="small">Moderate</a></div>
+    <ul class="list-cv">{% for r in moderation_queue %}
+      <li class="small d-flex justify-content-between gap-2"><a href="{{ r.get_absolute_url }}">{{ r.item_name }}</a><span class="text-muted">{{ r.reporter.username }}</span></li>
+    {% empty %}<li class="small text-muted">Queue empty.</li>{% endfor %}</ul>
+    <div class="divider"></div>
+    <span class="eyebrow">Most registered events</span>
+    <ul class="list-cv mt-1">{% for e in top_events %}<li class="small d-flex justify-content-between"><a href="{{ e.get_absolute_url }}">{{ e.title }}</a><span class="mono">{{ e.participant_count }}</span></li>{% endfor %}</ul>
+  </div></div>
+</div>
+{% endblock %}

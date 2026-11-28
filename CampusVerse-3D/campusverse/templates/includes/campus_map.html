@@ -1,0 +1,45 @@
+<div class="campus-stage{% if compact %} compact{% endif %}" data-testid="campus-3d-map">
+  <input type="radio" name="cam-view" id="cam-iso" class="cam-radio" checked>
+  <input type="radio" name="cam-view" id="cam-orbit" class="cam-radio">
+  <input type="radio" name="cam-view" id="cam-top" class="cam-radio">
+  <div class="cam-controls" role="group" aria-label="Camera angle">
+    <label for="cam-iso" data-testid="map-view-iso">Iso</label>
+    <label for="cam-orbit" data-testid="map-view-orbit">Orbit</label>
+    <label for="cam-top" data-testid="map-view-top">Top</label>
+  </div>
+  <div class="map-hud">
+    <div class="eyebrow"><span class="pulse-dot me-1"></span> Live campus grid</div>
+    <div class="small text-muted mt-1 d-none d-sm-block">Click a building to open its schedule, events &amp; items</div>
+  </div>
+  <div class="campus-scene">
+    <div class="campus-plane">
+      <div class="road" style="left:140px;top:172px;width:420px;height:18px"></div>
+      <div class="road" style="left:140px;top:310px;width:420px;height:18px"></div>
+      <div class="road" style="left:0;top:136px;width:140px;height:16px"></div>
+      <div class="plaza" style="left:462px;top:214px;width:64px;height:64px"></div>
+      <span class="tree" style="--x:205px;--y:58px;--w:14px;--d:14px;--h:20px"><span class="face west"></span><span class="face south"></span><span class="face top"></span></span>
+      <span class="tree" style="--x:205px;--y:104px;--w:14px;--d:14px;--h:16px"><span class="face west"></span><span class="face south"></span><span class="face top"></span></span>
+      <span class="tree" style="--x:472px;--y:170px;--w:12px;--d:12px;--h:18px"><span class="face west"></span><span class="face south"></span><span class="face top"></span></span>
+      <span class="tree" style="--x:500px;--y:288px;--w:14px;--d:14px;--h:22px"><span class="face west"></span><span class="face south"></span><span class="face top"></span></span>
+      <span class="tree" style="--x:60px;--y:478px;--w:16px;--d:16px;--h:22px"><span class="face west"></span><span class="face south"></span><span class="face top"></span></span>
+      <span class="tree" style="--x:110px;--y:500px;--w:14px;--d:14px;--h:18px"><span class="face west"></span><span class="face south"></span><span class="face top"></span></span>
+      <span class="tree" style="--x:182px;--y:390px;--w:14px;--d:14px;--h:20px"><span class="face west"></span><span class="face south"></span><span class="face top"></span></span>
+      <span class="tree" style="--x:182px;--y:440px;--w:12px;--d:12px;--h:16px"><span class="face west"></span><span class="face south"></span><span class="face top"></span></span>
+      {% for b in buildings %}
+      <a href="{{ b.get_absolute_url }}" class="bld heat-{{ b.heat }}{% if b.is_highlighted %} is-focus{% endif %}"
+         style="--x:{{ b.map_x }}px;--y:{{ b.map_y }}px;--w:{{ b.width }}px;--d:{{ b.depth }}px;--h:{{ b.height }}px;--c:{{ b.color }}"
+         data-testid="map-building-{{ b.slug }}"
+         aria-label="{{ b.name }}: {{ b.classes_today }} classes today, {{ b.events_week }} events this week, {{ b.open_items }} lost and found items">
+        <span class="halo"></span>
+        <span class="face west"></span><span class="face south"></span><span class="face top"></span>
+        <span class="pin"><span class="beam"></span><span class="tag"><i class="bi {{ b.icon }}"></i>{{ b.code }}<span class="tag-name"> · {{ b.name }}</span><span class="stat">{{ b.classes_today }}<i class="bi bi-calendar-week ms-1 me-0"></i> {{ b.events_week }}<i class="bi bi-broadcast ms-1 me-0"></i> {{ b.open_items }}<i class="bi bi-search ms-1 me-0"></i></span></span></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="map-legend" aria-hidden="true">
+    <span><i class="sw" style="background:#22D3EE"></i>Low</span>
+    <span><i class="sw" style="background:#FBBF24"></i>Medium</span>
+    <span><i class="sw" style="background:#A855F7"></i>High activity</span>
+  </div>
+</div>

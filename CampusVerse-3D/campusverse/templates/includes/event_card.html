@@ -1,0 +1,24 @@
+<article class="glass event-card tilt cat-{{ event.category }}{% if event.is_today %} is-today{% endif %}{% if event.is_cancelled %} is-cancelled{% endif %}" data-testid="event-card-{{ event.pk }}">
+  <div class="event-cover">
+    {% if event.is_today and not event.is_cancelled %}<span class="today-ribbon" data-testid="event-today-badge">Today</span>{% endif %}
+    <i class="bi {{ event.icon }} big-icon"></i>
+    <div class="datebox"><b>{{ event.start|date:"d" }}</b><span>{{ event.start|date:"M" }}</span></div>
+    <span class="badge-cv badge-slate position-relative">{{ event.get_category_display }}</span>
+  </div>
+  <div class="event-body">
+    <h3><a href="{{ event.get_absolute_url }}" data-testid="event-card-link-{{ event.pk }}">{{ event.title }}</a></h3>
+    <div class="event-meta">
+      <span><i class="bi bi-clock"></i>{{ event.start|date:"D d M, H:i" }}</span>
+      <span><i class="bi bi-geo-alt"></i><a href="{{ event.venue.get_absolute_url }}" class="text-muted">{{ event.venue.name }}</a></span>
+    </div>
+    <div class="mt-auto pt-3">
+      <div class="d-flex justify-content-between small mb-1"><span class="text-muted"><i class="bi bi-people"></i> <span data-testid="event-participants-{{ event.pk }}">{{ event.participant_count }}</span>/{{ event.capacity }}</span>
+        {% if event.is_cancelled %}<span class="badge-cv badge-red">Cancelled</span>
+        {% elif event.is_past %}<span class="badge-cv badge-slate">Ended</span>
+        {% elif event.pk in my_ids %}<span class="badge-cv badge-green"><i class="bi bi-check2"></i> Registered</span>
+        {% else %}<span class="countdown sm" data-countdown="{{ event.start|date:'c' }}">{{ event.start|timeuntil }}</span>{% endif %}
+      </div>
+      <div class="progress-cv"><span style="width:{{ event.fill_percent }}%"></span></div>
+    </div>
+  </div>
+</article>

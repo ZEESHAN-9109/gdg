@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ report.item_name }}{% endblock %}
+{% block content %}
+<div class="container-xl pt-4">
+  <a href="{% url 'lostfound:list' %}" class="small"><i class="bi bi-arrow-left"></i> Lost &amp; Found</a>
+  <div class="row g-3 mt-1">
+    <div class="col-lg-7">
+      <div class="glass glass-pad reveal" data-testid="item-detail">
+        {% if report.is_hidden %}<div class="alert alert-warning small"><i class="bi bi-eye-slash"></i> Hidden by a moderator: {{ report.moderation_note }}</div>{% endif %}
+        <div class="row g-3">
+          <div class="col-md-6"><div class="detail-photo">{% if report.photo %}<img src="{{ report.photo.url }}" alt="{{ report.item_name }}" data-testid="item-photo">{% else %}<i class="bi {{ report.icon }} ph-icon" style="font-size:5rem;color:rgba(34,211,238,.5)"></i>{% endif %}</div></div>
+          <div class="col-md-6">
+            <div class="d-flex gap-2 mb-2"><span class="badge-cv {% if report.kind == 'lost' %}badge-red{% else %}badge-green{% endif %}" data-testid="item-kind">{{ report.get_kind_display }}</span>
+              <span class="badge-cv badge-violet" data-testid="item-status">{{ report.get_status_display }}</span><span class="badge-cv badge-slate">{{ report.get_category_display }}</span></div>
+            <h1 class="h3" data-testid="item-name">{{ report.item_name }}</h1>
+            <p class="text-muted small">{{ report.description }}</p>
+            <div class="event-meta">
+              <span><i class="bi bi-calendar3"></i>{{ report.get_kind_display }} on {{ report.date|date:"D d M Y" }}</span>
+              <span><i class="bi bi-geo-alt"></i>{{ report.building.name }}{% if report.location_detail %} · {{ report.location_detail }}{% endif %}</span>
+              {% if report.collection_point %}<span><i class="bi bi-box2-heart"></i>Collect at <a href="{% url 'campus:map' %}?highlight={{ report.collection_point.slug }}" data-testid="item-collection-map-link">{{ report.collection_point.name }} <i class="bi bi-box"></i></a></span>{% endif %}
+              <span><i class="bi bi-person"></i>Reported by {{ report.reporter.first_name|default:report.reporter.username }} · {{ report.created_at|timesince }} ago</span>
+            </div>
+            <a href="{% url 'campus:map' %}?highlight={{ report.building.slug }}" class="btn btn-ghost btn-sm mt-3" data-testid="item-map-link"><i class="bi bi-box"></i> Show location on 3D map</a>
+          </div>
+        </div>
+        <div class="private-box mt-3" data-testid="item-contact-box">
+          <span class="eyebrow" style="color:#C084FC"><i class="bi bi-lock"></i> Private contact</span>
+          {% if show_contact %}<div class="mt-1 mono" data-testid="item-contact-info">{{ report.contact_info }}</div>
+          {% else %}<div class="small text-muted mt-1">Hidden. Contact details are revealed only after the reporter approves your claim.</div>{% endif %}
+        </div>
+        {% if is_owner %}
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <a href="{% url 'lostfound:edit' report.pk %}" class="btn btn-ghost btn-sm" data-testid="item-edit-button"><i class="bi bi-pencil"></i> Edit</a>
+          {% if report.status != 'returned' %}<form method="post" action="{% url 'lostfound:returned' report.pk %}" data-confirm="Mark this item as returned?">{% csrf_token %}<button class="btn btn-ghost-success btn-sm" data-testid="item-mark-returned"><i class="bi bi-check2-all"></i> Mark as returned</button></form>{% endif %}
+        </div>
+        {% endif %}
+        {% if is_admin_user and not is_owner %}
+        <form method="post" action="{% url 'lostfound:moderate' report.pk %}" class="d-flex gap-2 mt-3">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+          {% if report.is_hidden %}<button name="action" value="unhide" class="btn btn-ghost btn-sm" data-testid="item-unhide">Unhide</button>{% else %}<input name="note" class="form-control form-control-sm" placeholder="Moderation note"><button name="action" value="hide" class="btn btn-ghost-danger btn-sm" data-testid="item-hide">Hide</button>{% endif %}
+        </form>
+        {% endif %}
+      </div>
+
+      {% if claims %}
+      <div class="glass glass-pad mt-3" data-testid="item-claims">
+        <h3 class="panel-title mb-3"><i class="bi bi-person-check"></i> Ownership claims</h3>
+        {% for c in claims %}
+          <div class="glass p-3 mb-2" data-testid="claim-{{ c.pk }}">
+            <div class="d-flex justify-content-between"><b>{{ c.claimant.get_full_name|default:c.claimant.username }}</b>
+              <span class="badge-cv {% if c.status == 'approved' %}badge-green{% elif c.status == 'rejected' %}badge-red{% else %}badge-amber{% endif %}" data-testid="claim-status-{{ c.pk }}">{{ c.get_status_display }}</span></div>
+            <p class="small text-muted mb-2 mt-1">“{{ c.message }}”</p>
+            {% if is_owner and c.status == 'pending' and report.is_open %}
+              <form method="post" class="d-flex flex-wrap gap-2" action="">{% csrf_token %}
+                <input name="note" class="form-control form-control-sm" style="max-width:260px" placeholder="Optional note to claimant" data-testid="claim-note-{{ c.pk }}">
+                <button formaction="{% url 'lostfound:claim_review' c.pk 'approve' %}" class="btn btn-ghost-success btn-sm" data-testid="claim-approve-{{ c.pk }}"><i class="bi bi-check2"></i> Approve</button>
+                <button formaction="{% url 'lostfound:claim_review' c.pk 'reject' %}" class="btn btn-ghost-danger btn-sm" data-testid="claim-reject-{{ c.pk }}"><i class="bi bi-x"></i> Reject</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-3">
+      {% if claim_form %}
+      <div class="glass glass-pad glow-edge reveal reveal-2" data-testid="claim-panel">
+        <h3 class="panel-title mb-2"><i class="bi bi-hand-index"></i> Is this yours?</h3>
+        <p class="small text-muted">Describe something only the owner would know. The finder reviews every claim; nothing is approved automatically.</p>
+        <form method="post" action="{% url 'lostfound:claim' report.pk %}" novalidate data-testid="claim-form">{% csrf_token %}
+          {% include "includes/form_fields.html" with form=claim_form %}
+          <button class="btn btn-neon w-100 mt-3" data-testid="claim-submit-button"><i class="bi bi-send"></i> Submit claim</button>
+        </form>
+      </div>
+      {% elif my_claim %}
+      <div class="glass glass-pad" data-testid="my-claim-status"><h3 class="panel-title mb-2"><i class="bi bi-hourglass-split"></i> Your claim</h3>
+        <span class="badge-cv {% if my_claim.status == 'approved' %}badge-green{% elif my_claim.status == 'rejected' %}badge-red{% else %}badge-amber{% endif %}">{{ my_claim.get_status_display }}</span>
+        {% if my_claim.response_note %}<p class="small text-muted mt-2 mb-0">Finder: “{{ my_claim.response_note }}”</p>{% endif %}</div>
+      {% endif %}
+
+      {% if is_owner or is_admin_user %}
+      <div class="glass glass-pad reveal reveal-3" data-testid="item-matches">
+        <h3 class="panel-title mb-1"><i class="bi bi-intersect"></i> Potential matches</h3>
+        <p class="small text-muted">Score = category 40 + keywords 35 + date 15 + location 10.</p>
+        {% for m in matches %}
+          <a href="{{ m.item.get_absolute_url }}" class="link-row p-2 mb-2" data-testid="match-{{ m.item.pk }}">
+            <div class="match-meter"><div class="match-ring{% if m.score >= 70 %} strong{% endif %}" style="--p:{{ m.score }}"><b data-testid="match-score-{{ m.item.pk }}">{{ m.score }}%</b></div>
+              <div class="flex-grow-1"><b>{{ m.item.item_name }}</b><div class="small text-muted">{{ m.item.get_kind_display }} · {{ m.item.building.name }} · {{ m.item.date|date:"d M" }}</div>
+                {% if m.breakdown.shared %}<div class="small text-cyan mono">{{ m.breakdown.shared|join:", " }}</div>{% endif %}</div></div>
+            <div class="score-parts mt-2"><span>Category<b>{{ m.breakdown.category }}/40</b></span><span>Keywords<b>{{ m.breakdown.keywords }}/35</b></span><span>Date<b>{{ m.breakdown.date }}/15</b></span><span>Place<b>{{ m.breakdown.location }}/10</b></span></div>
+          </a>
+        {% empty %}<div class="empty-state small"><i class="bi bi-radar"></i>No potential matches yet. We'll notify you when one appears.</div>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

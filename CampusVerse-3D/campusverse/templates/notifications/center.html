@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Notification center{% endblock %}
+{% block content %}
+<div class="container-xl" style="max-width:960px">
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div><span class="eyebrow"><span class="pulse-dot violet me-1"></span> {{ unread_count }} unread</span><h1>Notification center</h1><p>Class changes, event updates and reminders, and lost &amp; found activity in one place.</p></div>
+    <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-ghost" data-testid="notifications-mark-all"><i class="bi bi-check2-all"></i> Mark all read</button></form>
+  </div>
+  <div class="filter-pills mb-3" data-testid="notification-filters">
+    <a class="filter-pill {% if not kind and not state %}active{% endif %}" href="?" data-testid="notif-filter-all">All</a>
+    <a class="filter-pill {% if state == 'unread' %}active{% endif %}" href="?state=unread" data-testid="notif-filter-unread">Unread</a>
+    {% for value, label in kinds %}<a class="filter-pill {% if kind == value %}active{% endif %}" href="?kind={{ value }}" data-testid="notif-filter-{{ value }}">{{ label }}{% for k, n in kind_counts.items %}{% if k == value and n %} <span class="badge-cv badge-violet py-0">{{ n }}</span>{% endif %}{% endfor %}</a>{% endfor %}
+  </div>
+  <div class="glass glass-pad" data-testid="notification-list">
+    {% for n in page %}
+      <div class="notif-item{% if not n.is_read %} unread{% endif %} mb-1" data-testid="notification-{{ n.pk }}">
+        <div class="notif-icon k-{{ n.kind }}"><i class="bi {{ n.icon }}"></i></div>
+        <div class="flex-grow-1"><a class="notif-title" href="{% url 'notifications:open' n.pk %}" data-testid="notification-open-{{ n.pk }}">{% if not n.is_read %}<span class="pulse-dot me-1"></span>{% endif %}{{ n.title }}</a>
+          <div class="small text-muted">{{ n.message }}</div><div class="small mono text-muted mt-1">{{ n.get_kind_display }} · {{ n.created_at|timesince }} ago</div></div>
+        <div class="d-flex flex-column gap-1">
+          {% if not n.is_read %}<form method="post" action="{% url 'notifications:read' n.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-ghost btn-sm" title="Mark read" data-testid="notification-read-{{ n.pk }}"><i class="bi bi-check2"></i></button></form>{% endif %}
+          <form method="post" action="{% url 'notifications:delete' n.pk %}">{% csrf_token %}<button class="btn btn-ghost-danger btn-sm" title="Delete" data-testid="notification-delete-{{ n.pk }}"><i class="bi bi-x"></i></button></form>
+        </div>
+      </div>
+    {% empty %}<div class="empty-state" data-testid="notifications-empty"><i class="bi bi-bell-slash"></i>No notifications here.</div>{% endfor %}
+    {% include "includes/pagination.html" %}
+  </div>
+</div>
+{% endblock %}

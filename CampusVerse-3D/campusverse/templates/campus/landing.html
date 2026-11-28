@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Your futuristic smart campus{% endblock %}
+{% block content %}
+<section class="hero-wrap">
+  <div class="container-xl">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5 reveal">
+        <span class="eyebrow"><span class="pulse-dot me-1"></span> Nova Institute of Technology · Smart Campus OS</span>
+        <h1 class="display-hero mt-3">One campus.<br><span class="gradient-text">Every signal.</span><br>In 3D.</h1>
+        <p class="lead text-muted mt-3">CampusVerse 3D unifies your class schedule, campus events and lost &amp; found into a single interactive campus you can fly over.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="btn btn-neon btn-lg" data-testid="landing-dashboard-btn"><i class="bi bi-rocket-takeoff"></i> Enter dashboard</a>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn btn-neon btn-lg" data-testid="landing-login-btn"><i class="bi bi-box-arrow-in-right"></i> Log in</a>
+            <a href="{% url 'accounts:register' %}" class="btn btn-ghost btn-lg" data-testid="landing-register-btn">Create student ID</a>
+          {% endif %}
+        </div>
+        <div class="row g-2 mt-4">
+          <div class="col-6 col-sm-3"><div class="glass kpi"><div class="kpi-value text-cyan" data-testid="landing-stat-buildings">{{ stats.buildings }}</div><div class="kpi-label">Buildings</div></div></div>
+          <div class="col-6 col-sm-3"><div class="glass kpi"><div class="kpi-value" data-testid="landing-stat-classes">{{ stats.classes }}</div><div class="kpi-label">Classes today</div></div></div>
+          <div class="col-6 col-sm-3"><div class="glass kpi"><div class="kpi-value text-violet" data-testid="landing-stat-events">{{ stats.events }}</div><div class="kpi-label">Live events</div></div></div>
+          <div class="col-6 col-sm-3"><div class="glass kpi"><div class="kpi-value" style="color:#34D399" data-testid="landing-stat-reunited">{{ stats.reunited }}</div><div class="kpi-label">Reunited</div></div></div>
+        </div>
+      </div>
+      <div class="col-lg-7 reveal reveal-2">{% include "includes/campus_map.html" %}</div>
+    </div>
+  </div>
+</section>
+
+<section class="container-xl py-4">
+  <div class="row g-3">
+    <div class="col-md-4"><div class="glass feature-tile tilt glow-edge reveal reveal-2"><div class="kpi-icon"><i class="bi bi-calendar-week"></i></div>
+      <h3 class="h5">Smart Class Scheduler</h3><p class="text-muted small mb-0">Daily &amp; weekly timetables, automatic overlap detection for students and classrooms, and a Python slot-finder that suggests free alternatives.</p></div></div>
+    <div class="col-md-4"><div class="glass feature-tile tilt glow-edge reveal reveal-3"><div class="kpi-icon violet"><i class="bi bi-broadcast"></i></div>
+      <h3 class="h5">Campus Event Radar</h3><p class="text-muted small mb-0">Hackathons, workshops, seminars, cultural nights, sports &amp; clubs, with live countdowns, one-tap registration, reminders and interest-based picks.</p></div></div>
+    <div class="col-md-4"><div class="glass feature-tile tilt glow-edge reveal reveal-4"><div class="kpi-icon green"><i class="bi bi-search-heart"></i></div>
+      <h3 class="h5">Lost &amp; Found Hub</h3><p class="text-muted small mb-0">Photo reports, smart lost↔found matching with a clear score, verified claims, and contact details that stay private until a claim is approved.</p></div></div>
+  </div>
+  <div class="glass glass-pad mt-4 reveal">
+    <div class="row g-3 align-items-center">
+      <div class="col-lg-4"><span class="eyebrow">Hackathon demo accounts</span><h3 class="h4 mt-2 mb-0">Try every role</h3></div>
+      <div class="col-sm-4 col-lg-2-5 col-lg"><div class="demo-cred" data-testid="demo-cred-student"><i class="bi bi-mortarboard text-cyan"></i> student / Student@123</div></div>
+      <div class="col-sm-4 col-lg"><div class="demo-cred" data-testid="demo-cred-faculty"><i class="bi bi-person-workspace text-violet"></i> faculty / Faculty@123</div></div>
+      <div class="col-sm-4 col-lg"><div class="demo-cred" data-testid="demo-cred-admin"><i class="bi bi-shield-check" style="color:#34D399"></i> admin / Admin@123</div></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

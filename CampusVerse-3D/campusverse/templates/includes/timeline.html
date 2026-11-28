@@ -1,0 +1,20 @@
+{% for entry in timeline %}
+  {% if entry.type == 'free' %}
+    <a class="free-slot" href="{% url 'scheduler:class_create' %}?date={{ day|date:'Y-m-d' }}&start_time={{ entry.start|time:'H:i' }}&end_time={{ entry.end|time:'H:i' }}" data-testid="free-slot" title="Book this free period">
+      <span><i class="bi bi-cup-hot"></i> Free period</span><span class="mono">{{ entry.start|time:"H:i" }}–{{ entry.end|time:"H:i" }} · {{ entry.minutes }}m</span>
+    </a>
+  {% else %}{% with s=entry.session %}
+    <a class="slot{% if s.status == 'cancelled' %} is-cancelled{% elif s.is_live %} is-live{% elif s.status == 'rescheduled' %} is-resched{% endif %}{% if s.has_overlap %} is-overlap{% endif %}"
+       href="{% url 'scheduler:class_edit' s.pk %}" data-testid="class-slot-{{ s.pk }}">
+      <div class="d-flex justify-content-between"><span class="time">{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</span>
+        {% if s.is_live %}<span class="badge-cv badge-violet"><span class="pulse-dot violet"></span> Live</span>{% elif s.status != 'scheduled' %}<span class="badge-cv {% if s.status == 'cancelled' %}badge-red{% else %}badge-amber{% endif %}">{{ s.get_status_display }}</span>{% endif %}
+        {% if s.has_overlap %}<span class="badge-cv badge-amber" data-testid="overlap-badge"><i class="bi bi-exclamation-triangle"></i> Overlap</span>{% endif %}
+      </div>
+      <div class="subj">{{ s.subject }}</div>
+      <div class="meta"><i class="bi bi-door-open"></i> {{ s.classroom.name }} · {{ s.classroom.building.code }} &nbsp;<i class="bi bi-person"></i> {{ s.faculty_display }}</div>
+      {% if s.change_note %}<div class="meta text-warning mt-1"><i class="bi bi-megaphone"></i> {{ s.change_note }}</div>{% endif %}
+    </a>
+  {% endwith %}{% endif %}
+{% empty %}
+  <div class="empty-state small"><i class="bi bi-moon-stars"></i>No classes</div>
+{% endfor %}

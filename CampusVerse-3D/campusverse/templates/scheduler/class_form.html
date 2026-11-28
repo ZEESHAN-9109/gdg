@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{% if session %}Edit class{% else %}Add class{% endif %}{% endblock %}
+{% block content %}
+<div class="container-xl" style="max-width:1000px">
+  <div class="page-head"><a href="{% url 'scheduler:timetable' %}" class="small"><i class="bi bi-arrow-left"></i> Timetable</a>
+    <h1>{% if session %}Edit “{{ session.subject }}”{% else %}Add a class{% endif %}</h1>
+    <p>The scheduler checks the classroom, the instructor and every enrolled student for overlaps before saving.</p></div>
+  <div class="row g-3">
+    <div class="col-lg-8"><div class="glass glass-pad glow-edge p-4">
+      <form method="post" novalidate data-testid="class-form">{% csrf_token %}
+        {% include "includes/form_fields.html" %}
+        <div class="d-flex gap-2 mt-4">
+          <button class="btn btn-neon" data-testid="class-form-submit"><i class="bi bi-check2"></i> {% if session %}Save changes{% else %}Add to timetable{% endif %}</button>
+          {% if session %}<a href="{% url 'scheduler:class_delete' session.pk %}" class="btn btn-ghost-danger" data-testid="class-delete-link"><i class="bi bi-trash"></i> Delete</a>{% endif %}
+        </div>
+      </form>
+    </div></div>
+    <div class="col-lg-4">
+      {% if form.suggestions or form.free_rooms %}
+      <div class="glass glass-pad mb-3" data-testid="conflict-suggestions">
+        <h3 class="panel-title mb-2"><i class="bi bi-magic"></i> Suggested free slots</h3>
+        <p class="small text-muted">Everyone involved and the room are free at these times:</p>
+        {% for s in form.suggestions %}
+          <a class="suggest-chip" data-testid="suggested-slot-{{ forloop.counter }}" href="?date={{ s.date|date:'Y-m-d' }}&start_time={{ s.start|time:'H:i' }}&end_time={{ s.end|time:'H:i' }}&classroom={{ form.cleaned_data.classroom.pk|default:form.data.classroom }}">
+            <b>{{ s.start|time:"H:i" }}–{{ s.end|time:"H:i" }}</b><small>{{ s.date|date:"D d M" }}</small></a>
+        {% empty %}<p class="small text-muted">No alternative slots in the next few days.</p>{% endfor %}
+        {% if form.free_rooms %}<div class="divider"></div><span class="eyebrow">Rooms free at your time</span>
+          <ul class="list-cv mt-1">{% for r in form.free_rooms %}<li class="small d-flex justify-content-between"><span><i class="bi bi-door-open text-cyan"></i> {{ r }}</span><span class="mono text-muted">{{ r.capacity }} seats</span></li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endif %}
+      <div class="glass glass-pad small text-muted">
+        <h3 class="panel-title mb-2"><i class="bi bi-info-circle"></i> Rules</h3>
+        <ul class="mb-0 ps-3"><li>Classes run between 07:00 and 21:00.</li><li>Back-to-back classes are allowed; overlaps are not.</li>
+          <li>Cancelled classes free up their room.</li>{% if perms.scheduler.publish_schedule_change %}<li>Tick “publish” to notify enrolled students of a change.</li>{% endif %}</ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

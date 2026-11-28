@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{% if report %}Edit report{% else %}Report an item{% endif %}{% endblock %}
+{% block content %}
+<div class="container-xl" style="max-width:900px">
+  <div class="page-head"><a href="{% url 'lostfound:list' %}" class="small"><i class="bi bi-arrow-left"></i> Lost &amp; Found</a>
+    <h1>{% if report %}Edit report{% else %}Report a lost or found item{% endif %}</h1>
+    <p>Add as much detail as you can, since keywords, category, date and location drive the matching score. Your contact info is never shown publicly.</p></div>
+  <div class="glass glass-pad glow-edge p-4">
+    <form method="post" enctype="multipart/form-data" novalidate data-testid="item-form">{% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <button class="btn btn-neon mt-4" data-testid="item-form-submit"><i class="bi bi-send"></i> {% if report %}Save changes{% else %}Publish report{% endif %}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

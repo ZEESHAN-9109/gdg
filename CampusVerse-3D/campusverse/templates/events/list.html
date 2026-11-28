@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Event Radar{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div class="reveal"><span class="eyebrow"><span class="pulse-dot violet me-1"></span> Campus Event Radar · {{ today_count }} today</span><h1>Discover events</h1>
+      <p>Hackathons, workshops, seminars, cultural nights, sports and clubs across campus.</p></div>
+    {% if perms.events.publish_event %}<a href="{% url 'events:create' %}" class="btn btn-violet" data-testid="events-create-button"><i class="bi bi-plus-lg"></i> Publish event</a>{% endif %}
+  </div>
+
+  {% if recommended %}
+  <div class="glass glass-pad rec-card mb-3 reveal" data-testid="events-recommendations">
+    <h3 class="panel-title mb-3"><i class="bi bi-stars"></i> Picked for your interests</h3>
+    <div class="row g-2">{% for e in recommended %}
+      <div class="col-md-4"><a href="{{ e.get_absolute_url }}" class="link-row d-flex gap-3 align-items-center p-2"><span class="rec-score">{{ e.rec_score }}%</span>
+        <span class="small"><b class="d-block">{{ e.title }}</b><span class="text-muted">{{ e.rec_reasons|join:" · " }}</span></span></a></div>{% endfor %}</div>
+  </div>
+  {% endif %}
+
+  <div class="filter-pills mb-3" data-testid="event-category-filters">
+    <a class="filter-pill {% if not active_category %}active{% endif %}" href="?when={{ when }}" data-testid="category-filter-all">All</a>
+    {% for value, label in categories %}<a class="filter-pill {% if active_category == value %}active{% endif %}" href="?category={{ value }}&when={{ when }}" data-testid="category-filter-{{ value }}">{{ label }}</a>{% endfor %}
+  </div>
+  <form method="get" class="glass glass-pad mb-4" data-testid="events-filter-form">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">{{ form.q }}</div><div class="col-md-2">{{ form.category }}</div><div class="col-md-3">{{ form.venue }}</div><div class="col-md-2">{{ form.when }}</div>
+      <div class="col-md-1"><button class="btn btn-neon w-100" data-testid="events-filter-apply"><i class="bi bi-search"></i></button></div>
+    </div>
+  </form>
+
+  <div class="row g-3">
+    {% for event in page %}<div class="col-sm-6 col-lg-4 reveal">{% include "includes/event_card.html" %}</div>
+    {% empty %}<div class="col-12"><div class="empty-state" data-testid="events-empty"><i class="bi bi-broadcast-pin"></i>No events match these filters.</div></div>{% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

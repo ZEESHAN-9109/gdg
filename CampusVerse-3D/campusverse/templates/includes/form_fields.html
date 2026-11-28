@@ -1,0 +1,26 @@
+{% if form.non_field_errors %}
+<div class="alert alert-danger" data-testid="form-errors">
+  {% for e in form.non_field_errors %}<div class="mb-1"><i class="bi bi-exclamation-octagon me-1"></i>{{ e }}</div>{% endfor %}
+</div>
+{% endif %}
+{% for field in form.hidden_fields %}{{ field }}{% endfor %}
+<div class="row g-3">
+{% for field in form.visible_fields %}
+  <div class="{% if field.widget_type == 'textarea' or field.widget_type == 'checkboxselectmultiple' or field.widget_type == 'radioselect' or field.widget_type == 'checkbox' %}col-12{% else %}col-md-6{% endif %}{% if field.errors %} has-error{% endif %}">
+    {% if field.widget_type == 'checkbox' %}
+      <div class="form-check">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>
+    {% elif field.widget_type == 'checkboxselectmultiple' %}
+      <label class="form-label d-block">{{ field.label }}</label>
+      <div>{% for opt in field %}<span class="chip-check" data-testid="{{ field.html_name }}-option-{{ opt.data.value }}">{{ opt.tag }}<label for="{{ opt.id_for_label }}">{{ opt.choice_label }}</label></span>{% empty %}<span class="text-muted small">No options available.</span>{% endfor %}</div>
+    {% elif field.widget_type == 'radioselect' %}
+      <label class="form-label d-block">{{ field.label }}</label>
+      <div class="d-flex gap-2 kind-toggle">{% for opt in field %}{{ opt.tag }}<label class="btn btn-ghost kind-{{ opt.data.value }}" for="{{ opt.id_for_label }}" data-testid="{{ field.html_name }}-option-{{ opt.data.value }}">{{ opt.choice_label }}</label>{% endfor %}</div>
+    {% else %}
+      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-cyan">*</span>{% endif %}</label>
+      {{ field }}
+    {% endif %}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+    {% for e in field.errors %}<div class="field-error" data-testid="field-error-{{ field.name }}">{{ e }}</div>{% endfor %}
+  </div>
+{% endfor %}
+</div>

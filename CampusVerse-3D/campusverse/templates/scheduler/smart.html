@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Smart scheduling{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="page-head reveal"><span class="eyebrow">Smart scheduling engine</span><h1>Find the perfect slot</h1>
+    <p>The Python scheduling algorithm merges your busy intervals with the classroom's bookings, finds gaps in the 08:00–18:00 academic day, and ranks free slots by how close they are to your preferred time.</p></div>
+  <div class="row g-3">
+    <div class="col-lg-4">
+      <form method="get" class="glass glass-pad glow-edge" data-testid="smart-slot-form">
+        {% include "includes/form_fields.html" %}
+        <button class="btn btn-neon w-100 mt-3" data-testid="smart-slot-submit"><i class="bi bi-cpu"></i> Run scheduler</button>
+      </form>
+      <div class="glass glass-pad mt-3" data-testid="free-forecast">
+        <h3 class="panel-title mb-3"><i class="bi bi-bar-chart"></i> Free-time forecast</h3>
+        <div class="forecast-bar">{% for f in forecast %}
+          <div class="col" title="{{ f.free }} free minutes"><div class="bar" style="height:{{ f.pct }}%"></div>{{ f.date|date:"D" }}<br><span class="text-cyan">{{ f.free }}m</span></div>{% endfor %}</div>
+      </div>
+    </div>
+    <div class="col-lg-8">
+      {% if result %}
+        {% if result.proposed %}
+        <div class="glass glass-pad mb-3" data-testid="smart-proposed-check">
+          <h3 class="panel-title mb-2"><i class="bi bi-crosshair"></i> Proposed {{ result.proposed.start|time:"H:i" }}–{{ result.proposed.end|time:"H:i" }}</h3>
+          {% if result.conflicts %}
+            {% for c in result.conflicts %}<div class="alert alert-warning py-2 small mb-2" data-testid="smart-conflict"><i class="bi bi-exclamation-triangle"></i> {{ c.label }}</div>{% endfor %}
+          {% else %}<div class="alert alert-success py-2 small mb-2" data-testid="smart-no-conflict"><i class="bi bi-check-circle"></i> You{% if result.room %} and {{ result.room }}{% endif %} are free. No conflicts.</div>{% endif %}
+          {% if result.rooms %}<span class="eyebrow">Classrooms free at this time</span>
+            <div class="mt-2">{% for r in result.rooms %}<a class="suggest-chip" href="{% url 'scheduler:class_create' %}?date={{ form.cleaned_data.date|date:'Y-m-d' }}&start_time={{ result.proposed.start|time:'H:i' }}&end_time={{ result.proposed.end|time:'H:i' }}&classroom={{ r.pk }}" data-testid="smart-free-room-{{ r.pk }}"><b>{{ r.name }}</b><small>{{ r.building.code }} · {{ r.capacity }} seats</small></a>{% endfor %}</div>{% endif %}
+        </div>
+        {% endif %}
+        <div class="glass glass-pad" data-testid="smart-suggestions">
+          <h3 class="panel-title mb-3"><i class="bi bi-stars"></i> Recommended free slots</h3>
+          {% for s in result.suggestions %}
+            <a class="suggest-chip" data-testid="smart-suggestion-{{ forloop.counter }}" href="{% url 'scheduler:class_create' %}?date={{ s.date|date:'Y-m-d' }}&start_time={{ s.start|time:'H:i' }}&end_time={{ s.end|time:'H:i' }}{% if result.room %}&classroom={{ result.room.pk }}{% endif %}">
+              <b>{{ s.start|time:"H:i" }}–{{ s.end|time:"H:i" }}</b><small>{{ s.date|date:"D d M" }}{% if forloop.first %} · best{% endif %}</small></a>
+          {% empty %}<div class="empty-state"><i class="bi bi-hourglass"></i>No free slots found in the next days. Try a shorter duration.</div>{% endfor %}
+          <p class="small text-muted mt-2 mb-0">Click a slot to open the class form pre-filled. The conflict check runs again on save.</p>
+        </div>
+      {% else %}
+        <div class="glass glass-pad h-100 d-flex align-items-center"><div class="empty-state w-100"><i class="bi bi-cpu"></i>Pick a date and duration, then run the scheduler.<br><span class="small">Add a preferred start time to check conflicts and find free classrooms.</span></div></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

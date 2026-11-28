@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}3D Campus Map{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="page-head reveal">
+    <span class="eyebrow">Central navigation</span>
+    <h1>Interactive 3D campus</h1>
+    <p>Every building is live. Select one to see its classroom schedules, upcoming events and items reported in that area. Halo colour shows today's activity.</p>
+  </div>
+  {% if focus %}<div class="alert alert-info d-flex justify-content-between align-items-center" data-testid="map-focus-banner"><span><i class="bi bi-crosshair"></i> Highlighting <b>{{ focus.name }}</b></span><a class="btn btn-sm btn-neon" href="{{ focus.get_absolute_url }}">Open building</a></div>{% endif %}
+  <div class="row g-3">
+    <div class="col-xl-8 reveal">{% include "includes/campus_map.html" %}</div>
+    <div class="col-xl-4 reveal reveal-2">
+      <div class="glass glass-pad h-100" data-testid="map-building-directory">
+        <h3 class="panel-title mb-3"><i class="bi bi-thermometer-half"></i> Activity heatmap</h3>
+        {% for b in heat_sorted %}
+        <a href="{{ b.get_absolute_url }}" class="link-row p-2 mb-1" data-testid="directory-building-{{ b.slug }}">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span><i class="bi {{ b.icon }}" style="color:{{ b.color }}"></i> <b>{{ b.name }}</b></span><span class="badge-cv badge-slate">{{ b.code }}</span></div>
+          <div class="heat-bar mb-1"><span class="heat-{{ b.heat }}" style="width:{{ b.heat_pct }}%"></span></div>
+          <div class="small text-muted mono">{{ b.classes_today }} classes · {{ b.events_week }} events · {{ b.open_items }} items{% if b.is_lost_found_desk %} · <span class="text-cyan">L&amp;F desk</span>{% endif %}</div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

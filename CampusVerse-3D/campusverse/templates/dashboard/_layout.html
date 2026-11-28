@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div class="reveal">
+      <span class="eyebrow"><span class="pulse-dot me-1"></span> {% block role_label %}{% endblock %} · {{ today|date:"l, d F Y" }}</span>
+      <h1 data-testid="dashboard-greeting">Hello, {{ user.first_name|default:user.username }} <span class="gradient-text">⟡</span></h1>
+      <p>{% block role_intro %}{% endblock %}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 reveal reveal-2" data-testid="quick-actions">
+      <a href="{% url 'scheduler:class_create' %}" class="btn btn-neon" data-testid="quick-add-class"><i class="bi bi-plus-lg"></i> Add class</a>
+      {% if perms.events.publish_event %}<a href="{% url 'events:create' %}" class="btn btn-violet" data-testid="quick-create-event"><i class="bi bi-broadcast"></i> Create event</a>{% endif %}
+      <a href="{% url 'lostfound:create' %}" class="btn btn-ghost" data-testid="quick-report-item"><i class="bi bi-search-heart"></i> Report item</a>
+      <a href="{% url 'scheduler:smart' %}" class="btn btn-ghost" data-testid="quick-smart-slot"><i class="bi bi-magic"></i> Find free slot</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-xl-8 reveal">{% include "includes/campus_map.html" with compact=True %}</div>
+    <div class="col-xl-4 d-flex flex-column gap-3 reveal reveal-2">
+      <div class="glass glass-pad next-class-card glow-edge" data-testid="next-class-card">
+        <span class="eyebrow">Next class</span>
+        {% if next_session %}
+          <h2 class="h4 mt-2 mb-1" data-testid="next-class-subject">{{ next_session.subject }}</h2>
+          <div class="small text-muted mb-2"><i class="bi bi-door-open"></i> {{ next_session.classroom.name }} ·
+            <a href="{% url 'campus:map' %}?highlight={{ next_session.classroom.building.slug }}" data-testid="next-class-map-link">{{ next_session.classroom.building.name }} <i class="bi bi-box"></i></a></div>
+          <div class="d-flex justify-content-between align-items-end">
+            <div class="small mono text-muted">{{ next_session.date|date:"D d M" }} · {{ next_session.start_time|time:"H:i" }}–{{ next_session.end_time|time:"H:i" }}</div>
+            <div class="countdown" data-countdown="{{ next_session.start_dt|date:'c' }}" data-live-text="IN SESSION">{{ next_session.start_dt|timeuntil }}</div>
+          </div>
+        {% else %}<p class="text-muted mt-2 mb-0">No upcoming classes. Enjoy the free time!</p>{% endif %}
+      </div>
+      <div class="glass glass-pad flex-grow-1" data-testid="today-timetable">
+        <div class="panel-head"><h3 class="panel-title"><i class="bi bi-calendar-day"></i> Today's timetable</h3>
+          <span class="badge-cv badge-green" data-testid="free-minutes-today">{{ free_today }}m free</span></div>
+        <div style="max-height:300px;overflow:auto" class="pe-1">{% include "includes/timeline.html" with day=today %}</div>
+        <a href="{% url 'scheduler:timetable' %}" class="small d-inline-block mt-2">Full weekly timetable <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-1" data-testid="activity-summary">
+    <div class="col-6 col-md-4 col-xl-2"><div class="glass kpi d-flex gap-3 align-items-center"><div class="kpi-icon"><i class="bi bi-easel"></i></div><div><div class="kpi-value">{{ summary.classes_today }}</div><div class="kpi-label">Classes today</div></div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="glass kpi d-flex gap-3 align-items-center"><div class="kpi-icon violet"><i class="bi bi-broadcast"></i></div><div><div class="kpi-value">{{ summary.events_today }}</div><div class="kpi-label">Events today</div></div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="glass kpi d-flex gap-3 align-items-center"><div class="kpi-icon violet"><i class="bi bi-calendar-range"></i></div><div><div class="kpi-value">{{ summary.events_week }}</div><div class="kpi-label">Next 7 days</div></div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="glass kpi d-flex gap-3 align-items-center"><div class="kpi-icon amber"><i class="bi bi-question-diamond"></i></div><div><div class="kpi-value">{{ summary.open_lost }}</div><div class="kpi-label">Items lost</div></div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="glass kpi d-flex gap-3 align-items-center"><div class="kpi-icon green"><i class="bi bi-box2-heart"></i></div><div><div class="kpi-value">{{ summary.open_found }}</div><div class="kpi-label">Items found</div></div></div></div>
+    <div class="col-6 col-md-4 col-xl-2"><div class="glass kpi d-flex gap-3 align-items-center"><div class="kpi-icon"><i class="bi bi-people"></i></div><div><div class="kpi-value">{{ summary.registrations }}</div><div class="kpi-label">RSVPs</div></div></div></div>
+  </div>
+
+  {% block role_panels %}{% endblock %}
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-5"><div class="glass glass-pad h-100" data-testid="dashboard-upcoming-events">
+      <div class="panel-head"><h3 class="panel-title"><i class="bi bi-broadcast"></i> Upcoming events</h3><a href="{% url 'events:list' %}" class="small">All events</a></div>
+      <ul class="list-cv">{% for e in upcoming %}
+        <li><a class="link-row d-flex justify-content-between align-items-center gap-2 px-2 py-1" href="{{ e.get_absolute_url }}" data-testid="dash-event-{{ e.pk }}">
+          <span><b class="d-block">{{ e.title }}</b><span class="small text-muted"><i class="bi {{ e.icon }}"></i> {{ e.venue.name }} · {{ e.participant_count }} going{% if e.is_today %} · <span class="text-warning">Today</span>{% endif %}</span></span>
+          <span class="countdown sm text-nowrap" data-countdown="{{ e.start|date:'c' }}">{{ e.start|timeuntil }}</span></a></li>
+      {% empty %}<li class="text-muted small">No upcoming events.</li>{% endfor %}</ul>
+    </div></div>
+    <div class="col-lg-3 col-md-6"><div class="glass glass-pad h-100" data-testid="dashboard-notifications">
+      <div class="panel-head"><h3 class="panel-title"><i class="bi bi-bell"></i> New for you</h3><a href="{% url 'notifications:center' %}" class="small">Center</a></div>
+      <ul class="list-cv">{% for n in recent_notifications %}
+        <li><a href="{% url 'notifications:open' n.pk %}" class="link-row px-2 py-1"><span class="small {% if not n.is_read %}fw-bold{% endif %}">{% if not n.is_read %}<span class="pulse-dot me-1"></span>{% endif %}{{ n.title }}</span><span class="d-block small text-muted">{{ n.created_at|timesince }} ago</span></a></li>
+      {% empty %}<li class="text-muted small">Nothing new.</li>{% endfor %}</ul>
+    </div></div>
+    <div class="col-lg-4 col-md-6"><div class="glass glass-pad h-100" data-testid="dashboard-recent-items">
+      <div class="panel-head"><h3 class="panel-title"><i class="bi bi-search-heart"></i> Lost &amp; found feed</h3><a href="{% url 'lostfound:list' %}" class="small">Hub</a></div>
+      <ul class="list-cv">{% for i in recent_items %}
+        <li><a href="{{ i.get_absolute_url }}" class="link-row d-flex gap-2 align-items-center px-2 py-1"><span class="badge-cv {% if i.kind == 'lost' %}badge-red{% else %}badge-green{% endif %}">{{ i.get_kind_display }}</span>
+          <span class="small"><b>{{ i.item_name }}</b><span class="d-block text-muted">{{ i.building.name }} · {{ i.date|date:"d M" }}</span></span></a></li>
+      {% empty %}<li class="text-muted small">No reports yet.</li>{% endfor %}</ul>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

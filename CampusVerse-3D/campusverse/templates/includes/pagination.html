@@ -1,0 +1,15 @@
+{% if page.paginator.num_pages > 1 %}
+<nav class="mt-4" aria-label="Pagination" data-testid="pagination">
+  <ul class="pagination justify-content-center flex-wrap">
+    {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{% if qstring %}{{ qstring }}&{% endif %}page={{ page.previous_page_number }}" data-testid="pagination-prev"><i class="bi bi-chevron-left"></i></a></li>
+    {% else %}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left"></i></span></li>{% endif %}
+    {% for n in page.paginator.page_range %}
+      {% if n == page.number %}<li class="page-item active"><span class="page-link">{{ n }}</span></li>
+      {% elif n > page.number|add:'-3' and n < page.number|add:'3' %}<li class="page-item"><a class="page-link" href="?{% if qstring %}{{ qstring }}&{% endif %}page={{ n }}" data-testid="pagination-page-{{ n }}">{{ n }}</a></li>{% endif %}
+    {% endfor %}
+    {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{% if qstring %}{{ qstring }}&{% endif %}page={{ page.next_page_number }}" data-testid="pagination-next"><i class="bi bi-chevron-right"></i></a></li>
+    {% else %}<li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right"></i></span></li>{% endif %}
+  </ul>
+  <p class="text-center small text-muted mono">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} results</p>
+</nav>
+{% endif %}

@@ -1,0 +1,22 @@
+CampusVerse 3D - Smart Campus Platform (Django + SQLite + Bootstrap 5 + CSS 3D)
+=====================================================================
+
+The app you run on your PC is the folder:  campusverse/
+
+1. Install Python 3.10 - 3.13 from https://www.python.org/downloads/
+   (Windows: tick "Add python.exe to PATH" during install)
+2. Open the campusverse folder (it contains manage.py)
+3. Windows: double-click  setup_windows.bat
+   macOS / Linux: run  bash setup_mac_linux.sh
+4. Open http://127.0.0.1:8000
+
+Logins:  student / Student@123   faculty / Faculty@123   admin / Admin@123
+
+Full guide (file structure, manual steps, troubleshooting, demo script):
+   campusverse/README.md
+
+Folders:
+  campusverse/  -> the complete Django project (models, views, templates, CSS, tests, seed data)
+  backend/      -> only used by the Emergent online preview (boots Django inside uvicorn)
+  frontend/     -> only used by the Emergent online preview (dev proxy); not needed on your PC
+  memory/       -> project spec notes and demo credentials

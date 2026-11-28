@@ -1,0 +1,16 @@
+<article class="glass item-card tilt" data-testid="item-card-{{ item.pk }}">
+  <div class="item-photo">
+    {% if item.photo %}<img src="{{ item.photo.url }}" alt="{{ item.item_name }}" loading="lazy">{% else %}<i class="bi {{ item.icon }} ph-icon"></i>{% endif %}
+    <span class="kind-flag badge-cv {% if item.kind == 'lost' %}badge-red{% else %}badge-green{% endif %}">{{ item.get_kind_display }}</span>
+    {% if item.status != 'open' %}<span class="status-flag badge-cv badge-violet">{{ item.get_status_display }}</span>{% elif item.is_hidden %}<span class="status-flag badge-cv badge-amber">Hidden</span>{% endif %}
+  </div>
+  <div class="item-body">
+    <span class="eyebrow mb-1">{{ item.get_category_display }}</span>
+    <h3><a href="{{ item.get_absolute_url }}" data-testid="item-card-link-{{ item.pk }}">{{ item.item_name }}</a></h3>
+    <p class="small text-muted mb-2">{{ item.description|truncatechars:90 }}</p>
+    <div class="event-meta mt-auto">
+      <span><i class="bi bi-geo-alt"></i>{{ item.building.name }}{% if item.location_detail %} · {{ item.location_detail }}{% endif %}</span>
+      <span><i class="bi bi-calendar3"></i>{{ item.date|date:"D d M Y" }}</span>
+    </div>
+  </div>
+</article>

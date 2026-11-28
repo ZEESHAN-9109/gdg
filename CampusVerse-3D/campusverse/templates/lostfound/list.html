@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Lost &amp; Found Hub{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div class="reveal"><span class="eyebrow">Lost &amp; Found Hub</span><h1>Reunite people with their things</h1>
+      <p>Search reports across campus. Matching runs automatically on every new report; contact details stay private.</p></div>
+    <div class="d-flex gap-2"><a href="{% url 'lostfound:create' %}?kind=lost" class="btn btn-ghost-danger" data-testid="report-lost-button"><i class="bi bi-question-diamond"></i> I lost something</a>
+      <a href="{% url 'lostfound:create' %}?kind=found" class="btn btn-neon" data-testid="report-found-button"><i class="bi bi-box2-heart"></i> I found something</a></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-4"><div class="glass kpi"><div class="kpi-value" style="color:#FDA4AF">{{ counts.lost }}</div><div class="kpi-label">Open lost</div></div></div>
+    <div class="col-4"><div class="glass kpi"><div class="kpi-value" style="color:#6EE7B7">{{ counts.found }}</div><div class="kpi-label">Open found</div></div></div>
+    <div class="col-4"><div class="glass kpi"><div class="kpi-value text-violet">{{ counts.returned }}</div><div class="kpi-label">Reunited</div></div></div>
+  </div>
+  <div class="filter-pills mb-3">
+    <a class="filter-pill {% if not kind %}active{% endif %}" href="?status={{ status }}" data-testid="kind-filter-all">All</a>
+    <a class="filter-pill {% if kind == 'lost' %}active{% endif %}" href="?kind=lost&status={{ status }}" data-testid="kind-filter-lost">Lost</a>
+    <a class="filter-pill {% if kind == 'found' %}active{% endif %}" href="?kind=found&status={{ status }}" data-testid="kind-filter-found">Found</a>
+    <a class="filter-pill {% if status == 'returned' %}active{% endif %}" href="?status=returned" data-testid="status-filter-returned">Returned</a>
+    <a class="filter-pill {% if request.GET.mine == '1' %}active{% endif %}" href="?mine=1&status=all" data-testid="filter-mine">My reports</a>
+  </div>
+  <form method="get" class="glass glass-pad mb-4" data-testid="items-filter-form">
+    <input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="status" value="{{ status }}">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3"><label class="form-label">Item</label>{{ form.q }}</div>
+      <div class="col-md-2"><label class="form-label">Category</label>{{ form.category }}</div>
+      <div class="col-md-3"><label class="form-label">Location</label>{{ form.building }}</div>
+      <div class="col-6 col-md-1-5 col-md"><label class="form-label">From</label>{{ form.date_from }}</div>
+      <div class="col-6 col-md"><label class="form-label">To</label>{{ form.date_to }}</div>
+      <div class="col-md-auto"><button class="btn btn-neon w-100" data-testid="items-filter-apply"><i class="bi bi-search"></i></button></div>
+    </div>
+  </form>
+  <div class="row g-3">
+    {% for item in page %}<div class="col-sm-6 col-lg-4 reveal">{% include "includes/item_card.html" %}</div>
+    {% empty %}<div class="col-12"><div class="empty-state" data-testid="items-empty"><i class="bi bi-search"></i>No reports match these filters.</div></div>{% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+</div>
+{% endblock %}

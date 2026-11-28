@@ -1,0 +1,176 @@
+/* ==========================================================================
+   CampusVerse 3D — CSS-only isometric campus engine
+   Plane: 560×560px rotated rotateX(--rx) rotateZ(--rz) inside a perspective scene.
+   Each building = footprint box with top / south / west faces (preserve-3d).
+   Camera presets are pure CSS (radio inputs + :checked sibling selectors).
+   ========================================================================== */
+.campus-stage {
+  position: relative; overflow: hidden; border-radius: 22px; min-height: 520px;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.16) 0%, rgba(11, 17, 32, 0.0) 60%),
+    radial-gradient(circle at 50% 120%, rgba(139, 92, 246, 0.22), transparent 55%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(11, 17, 32, 0.95));
+  border: 1px solid var(--cv-border);
+  box-shadow: inset 0 0 80px rgba(6, 182, 212, 0.08), 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+.campus-stage.compact { min-height: 440px; }
+.campus-stage::after { /* radar sweep */
+  content: ""; position: absolute; left: 50%; top: 55%; width: 900px; height: 900px; margin: -450px 0 0 -450px; pointer-events: none;
+  background: conic-gradient(from 0deg, rgba(34, 211, 238, 0.13), transparent 14%, transparent 100%);
+  border-radius: 50%; animation: sweep 7s linear infinite; mix-blend-mode: screen;
+}
+@keyframes sweep { to { transform: rotate(360deg); } }
+.cam-radio { position: absolute; opacity: 0; pointer-events: none; }
+.cam-controls {
+  position: absolute; top: 14px; right: 14px; z-index: 5; display: flex; gap: 4px; padding: 4px;
+  background: rgba(11, 17, 32, 0.75); border: 1px solid var(--cv-border); border-radius: 12px; backdrop-filter: blur(10px);
+}
+.cam-controls label {
+  font: 600 0.7rem var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cv-muted);
+  padding: 0.35rem 0.6rem; border-radius: 9px; cursor: pointer; transition: color 0.2s ease, background-color 0.2s ease;
+}
+.cam-controls label:hover { color: var(--cv-text); }
+#cam-iso:checked ~ .cam-controls label[for="cam-iso"],
+#cam-orbit:checked ~ .cam-controls label[for="cam-orbit"],
+#cam-top:checked ~ .cam-controls label[for="cam-top"] { color: #03202b; background: var(--cv-cyan-2); box-shadow: 0 0 14px rgba(34, 211, 238, 0.5); }
+.map-hud { position: absolute; left: 16px; top: 14px; z-index: 5; }
+.map-legend {
+  position: absolute; left: 14px; bottom: 14px; z-index: 5; display: flex; gap: 0.8rem; flex-wrap: wrap;
+  font: 500 0.7rem var(--font-mono); color: var(--cv-muted); background: rgba(11, 17, 32, 0.72);
+  padding: 0.45rem 0.7rem; border-radius: 10px; border: 1px solid var(--cv-border);
+}
+.map-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.map-legend i.sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.campus-scene {
+  --rx: 58deg; --rz: -45deg; --s: 0.84;
+  position: absolute; inset: 0; perspective: 1500px; perspective-origin: 50% 35%;
+}
+#cam-orbit:checked ~ .campus-scene { --rx: 48deg; --rz: -22deg; }
+#cam-top:checked ~ .campus-scene { --rx: 0deg; --rz: 0deg; --s: 0.78; }
+.campus-plane {
+  position: absolute; left: 50%; top: 52%; width: 560px; height: 560px; margin: -280px 0 0 -280px;
+  transform-style: preserve-3d;
+  transform: scale(var(--s)) rotateX(var(--rx)) rotateZ(var(--rz));
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  background:
+    linear-gradient(rgba(34, 211, 238, 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(34, 211, 238, 0.08) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(circle at 50% 50%, rgba(30, 58, 110, 0.85), rgba(12, 20, 40, 0.95));
+  border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 18px;
+  box-shadow: 0 0 0 6px rgba(6, 182, 212, 0.06), 0 0 80px rgba(6, 182, 212, 0.25);
+}
+.campus-plane .road { position: absolute; background: rgba(15, 23, 42, 0.9); border-top: 1px solid rgba(56, 189, 248, 0.25); border-bottom: 1px solid rgba(56, 189, 248, 0.25); }
+.campus-plane .road::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed rgba(251, 191, 36, 0.45); }
+.campus-plane .plaza { position: absolute; border-radius: 50%; border: 2px solid rgba(168, 85, 247, 0.5); box-shadow: 0 0 20px rgba(168, 85, 247, 0.5), inset 0 0 20px rgba(34, 211, 238, 0.3); }
+
+/* ---------- Building geometry ---------- */
+.bld, .tree {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--d);
+  transform-style: preserve-3d; display: block; color: inherit;
+}
+.bld { transition: transform 0.35s var(--ease-spring); cursor: pointer; }
+.bld:hover, .bld:focus-visible, .bld.is-focus { transform: translateZ(16px); }
+.bld:focus-visible { outline: none; }
+.bld .face, .tree .face { position: absolute; display: block; backface-visibility: visible; }
+.bld .top, .tree .top { left: 0; top: 0; width: var(--w); height: var(--d); transform: translateZ(var(--h)); }
+.bld .south, .tree .south { left: 0; top: var(--d); width: var(--w); height: var(--h); transform-origin: top center; transform: rotateX(90deg); }
+.bld .west, .tree .west { left: calc(-1 * var(--h)); top: 0; width: var(--h); height: var(--d); transform-origin: center right; transform: rotateY(90deg); }
+.bld .top {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.28), transparent 45%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c) 92%, #ffffff), color-mix(in srgb, var(--c) 45%, #0B1120));
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 0 0 6px rgba(11, 17, 32, 0.25), 0 0 26px color-mix(in srgb, var(--c) 60%, transparent);
+  transition: box-shadow 0.3s ease;
+}
+.bld .top::after { /* rooftop helipad / vent detail */
+  content: ""; position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; border-radius: 6px;
+  border: 1px dashed rgba(11, 17, 32, 0.45);
+}
+.bld .south {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgba(11, 17, 32, 0.0) 9px 10px),
+    repeating-linear-gradient(0deg, transparent 0 14px, color-mix(in srgb, var(--c) 55%, transparent) 14px 18px),
+    linear-gradient(0deg, #1e293b, #0f172a);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+}
+.bld .west {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 14px, color-mix(in srgb, var(--c) 35%, transparent) 14px 18px),
+    linear-gradient(90deg, #0b1120, #162032);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+.bld:hover .top, .bld:focus-visible .top, .bld.is-focus .top {
+  box-shadow: inset 0 0 0 6px rgba(11, 17, 32, 0.2), 0 0 50px var(--c), 0 0 90px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.bld.is-focus .top { animation: focusGlow 1.6s ease-in-out infinite; }
+@keyframes focusGlow { 50% { box-shadow: 0 0 20px var(--c), 0 0 120px var(--c); } }
+
+/* heatmap halo on the ground */
+.bld .halo { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; border-radius: 50%; transform: translateZ(1px); pointer-events: none; }
+.bld.heat-low .halo { background: radial-gradient(circle, rgba(34, 211, 238, 0.35), transparent 68%); animation: halo 3.4s ease-in-out infinite; }
+.bld.heat-medium .halo { background: radial-gradient(circle, rgba(251, 191, 36, 0.42), transparent 68%); animation: halo 2.6s ease-in-out infinite; }
+.bld.heat-high .halo { background: radial-gradient(circle, rgba(168, 85, 247, 0.6), transparent 68%); animation: halo 1.8s ease-in-out infinite; }
+@keyframes halo { 0%, 100% { opacity: 0.55; transform: translateZ(1px) scale(0.92); } 50% { opacity: 1; transform: translateZ(1px) scale(1.08); } }
+
+/* billboarded label pinned above the roof */
+.bld .pin {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; pointer-events: none;
+  transform: translateZ(calc(var(--h) + 18px)) rotateZ(calc(-1 * var(--rz))) rotateX(calc(-1 * var(--rx)));
+}
+.bld .tag {
+  position: absolute; left: 0; bottom: 0; transform: translate(-50%, 0); white-space: nowrap;
+  font: 600 0.72rem var(--font-mono); letter-spacing: 0.06em; color: var(--cv-text);
+  padding: 0.28rem 0.55rem; border-radius: 8px; background: rgba(11, 17, 32, 0.86);
+  border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent);
+  transition: transform 0.25s var(--ease-spring), background-color 0.2s ease;
+}
+.bld .tag i { color: var(--c); margin-right: 0.25rem; }
+.bld .tag .tag-name { display: none; }
+.bld:hover .tag, .bld.is-focus .tag, .bld:focus-visible .tag { transform: translate(-50%, -6px) scale(1.06); background: rgba(15, 23, 42, 0.98); }
+.bld:hover .tag .tag-name, .bld.is-focus .tag .tag-name, .bld:focus-visible .tag .tag-name { display: inline; }
+.bld .tag .stat { color: var(--cv-muted); font-weight: 500; margin-left: 0.3rem; }
+.bld .beam {
+  position: absolute; left: -1px; bottom: 26px; width: 2px; height: 46px; opacity: 0;
+  background: linear-gradient(180deg, transparent, var(--c)); transition: opacity 0.25s ease;
+}
+.bld.is-focus .beam, .bld:hover .beam { opacity: 1; }
+
+/* trees */
+.tree .top { background: radial-gradient(circle at 35% 35%, #6EE7B7, #059669); border-radius: 50%; }
+.tree .south { background: linear-gradient(#047857, #064E3B); }
+.tree .west { background: linear-gradient(90deg, #022c22, #065F46); }
+
+/* Responsive scaling */
+@media (max-width: 1199.98px) { .campus-scene { --s: 0.8; } #cam-top:checked ~ .campus-scene { --s: 0.68; } }
+@media (max-width: 767.98px) {
+  .campus-stage { min-height: 400px; }
+  .campus-scene { --s: 0.58; }
+  #cam-top:checked ~ .campus-scene { --s: 0.56; }
+  .bld .tag { font-size: 0.62rem; padding: 0.2rem 0.4rem; }
+  .bld .tag .stat { display: none; }
+}
+@media (max-width: 420px) { .campus-scene { --s: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .campus-scene { --rx: 0deg !important; --rz: 0deg !important; } .campus-stage::after { display: none; } }
+
+/* Mini single-building render (building page) */
+.mini-stage { position: relative; height: 230px; perspective: 900px; }
+.mini-stage .mini-plane {
+  position: absolute; left: 50%; top: 58%; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+  transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-45deg);
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.25), transparent 70%); border-radius: 50%;
+  animation: spin 22s linear infinite;
+}
+.mini-stage { --rx: 58deg; --rz: -45deg; }
+.mini-stage .bld .pin { display: none; }
+@keyframes spin { to { transform: rotateX(58deg) rotateZ(315deg); } }
+
+/* Heat bars list */
+.heat-row { display: grid; grid-template-columns: 1fr 120px 44px; gap: 0.75rem; align-items: center; }
+.heat-bar { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; }
+.heat-bar span { display: block; height: 100%; border-radius: inherit; }
+.heat-bar .heat-high { background: linear-gradient(90deg, #8B5CF6, #A855F7); box-shadow: 0 0 10px #A855F7; }
+.heat-bar .heat-medium { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
+.heat-bar .heat-low { background: linear-gradient(90deg, #06B6D4, #22D3EE); }
+.heat-bar .heat-idle { background: #334155; }

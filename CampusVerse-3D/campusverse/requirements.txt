@@ -1,0 +1,6 @@
+# CampusVerse 3D — Python packages installed inside the virtual environment
+# Tested with: Django 5.2.19, Pillow 13.0.0, asgiref 3.13.0, sqlparse 0.6.1, tzdata 2026.6 (Python 3.11)
+Django>=5.2,<5.3        # web framework, ORM, auth, templates, admin
+Pillow>=10.1            # image uploads for lost & found photos + generated demo photos
+tzdata>=2024.1          # time-zone database (needed on Windows for CAMPUS_TIME_ZONE)
+# asgiref and sqlparse are installed automatically as Django dependencies.

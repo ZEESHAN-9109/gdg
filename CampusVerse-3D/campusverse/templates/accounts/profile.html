@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; settings{% endblock %}
+{% block content %}
+<div class="container-xl" style="max-width:1100px">
+  <div class="page-head d-flex align-items-center gap-3">
+    <span class="avatar" style="width:64px;height:64px;font-size:1.3rem">{{ user.profile.initials }}</span>
+    <div><span class="eyebrow">{{ user.profile.get_role_display }} · {{ user.profile.student_id|default:"No ID" }}</span><h1 class="mb-0" data-testid="profile-name">{{ user.get_full_name|default:user.username }}</h1><span class="text-muted">@{{ user.username }}</span></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3"><div class="glass kpi"><div class="kpi-value">{{ stats.classes }}</div><div class="kpi-label">Enrolled classes</div></div></div>
+    <div class="col-6 col-md-3"><div class="glass kpi"><div class="kpi-value text-violet">{{ stats.events }}</div><div class="kpi-label">Event RSVPs</div></div></div>
+    <div class="col-6 col-md-3"><div class="glass kpi"><div class="kpi-value">{{ stats.reports }}</div><div class="kpi-label">Item reports</div></div></div>
+    <div class="col-6 col-md-3"><div class="glass kpi"><div class="kpi-value">{{ stats.claims }}</div><div class="kpi-label">Claims</div></div></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-7"><div class="glass glass-pad glow-edge p-4">
+      <h2 class="panel-title mb-3"><i class="bi bi-person-gear"></i> Profile &amp; interests</h2>
+      <form method="post" novalidate data-testid="profile-form">{% csrf_token %}<input type="hidden" name="action" value="profile">
+        {% include "includes/form_fields.html" with form=user_form %}
+        <div class="mt-3">{% include "includes/form_fields.html" with form=profile_form %}</div>
+        <button class="btn btn-neon mt-4" data-testid="profile-save-button"><i class="bi bi-check2"></i> Save profile</button>
+      </form>
+    </div></div>
+    <div class="col-lg-5"><div class="glass glass-pad p-4">
+      <h2 class="panel-title mb-3"><i class="bi bi-key"></i> Change password</h2>
+      <form method="post" novalidate data-testid="password-form">{% csrf_token %}<input type="hidden" name="action" value="password">
+        {% include "includes/form_fields.html" with form=password_form %}
+        <button class="btn btn-ghost mt-4" data-testid="password-save-button">Update password</button>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

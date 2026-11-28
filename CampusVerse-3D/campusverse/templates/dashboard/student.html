@@ -1,0 +1,26 @@
+{% extends "dashboard/_layout.html" %}
+{% block role_label %}Student console{% endblock %}
+{% block role_intro %}Your classes, events and lost-item matches, synced across the campus grid.{% endblock %}
+{% block role_panels %}
+<div class="row g-3 mt-1">
+  <div class="col-lg-7"><div class="glass glass-pad h-100 rec-card" data-testid="recommended-events">
+    <div class="panel-head"><h3 class="panel-title"><i class="bi bi-stars"></i> Recommended for you</h3><a href="{% url 'accounts:profile' %}" class="small">Tune interests</a></div>
+    <div class="row g-2">{% for e in recommended %}
+      <div class="col-md-4"><a href="{{ e.get_absolute_url }}" class="glass d-block p-3 h-100 tilt text-reset" data-testid="recommended-event-{{ e.pk }}">
+        <div class="d-flex justify-content-between"><i class="bi {{ e.icon }} text-violet fs-4"></i><span class="rec-score">{{ e.rec_score }}%</span></div>
+        <b class="d-block mt-2">{{ e.title }}</b><span class="small text-muted d-block">{{ e.start|date:"D d M, H:i" }}</span>
+        <span class="small text-cyan d-block mt-1">{{ e.rec_reasons|first }}</span></a></div>
+    {% empty %}<div class="col-12 text-muted small">Pick a few interests in your profile to get recommendations.</div>{% endfor %}</div>
+  </div></div>
+  <div class="col-lg-5"><div class="glass glass-pad h-100" data-testid="my-item-matches">
+    <div class="panel-head"><h3 class="panel-title"><i class="bi bi-intersect"></i> Potential matches</h3></div>
+    {% for m in matches %}
+      <a href="{{ m.item.get_absolute_url }}" class="link-row d-flex align-items-center gap-3 p-2" data-testid="dash-match-{{ m.item.pk }}">
+        <div class="match-ring{% if m.score >= 70 %} strong{% endif %}" style="--p:{{ m.score }}"><b>{{ m.score }}%</b></div>
+        <div class="small"><span class="text-muted">Your “{{ m.mine.item_name }}” ↔</span><b class="d-block">{{ m.item.item_name }}</b><span class="text-muted">{{ m.item.building.name }}</span></div></a>
+    {% empty %}<p class="small text-muted mb-0">No matches yet. Report a lost item and we'll scan found reports automatically.</p>{% endfor %}
+    {% if my_events %}<div class="divider"></div><span class="eyebrow">My registrations</span>
+      <ul class="list-cv mt-1">{% for e in my_events %}<li class="small d-flex justify-content-between"><a href="{{ e.get_absolute_url }}">{{ e.title }}</a><span class="countdown sm" data-countdown="{{ e.start|date:'c' }}"></span></li>{% endfor %}</ul>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

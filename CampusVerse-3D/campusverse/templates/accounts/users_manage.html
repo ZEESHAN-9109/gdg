@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Manage users{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="page-head"><span class="eyebrow">Administrator</span><h1>Users &amp; roles</h1>
+    <p>{{ counts.student }} students · {{ counts.faculty }} faculty · {{ counts.admin }} administrators. Role changes update Django groups &amp; permissions instantly.</p></div>
+  <form method="get" class="glass glass-pad mb-3" data-testid="users-filter-form"><div class="row g-2">
+    <div class="col-md-6"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name, username or email" data-testid="users-search"></div>
+    <div class="col-md-4"><select name="role" class="form-select" data-testid="users-role-filter"><option value="">All roles</option>{% for v, l in roles %}<option value="{{ v }}" {% if role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="col-md-2"><button class="btn btn-neon w-100" data-testid="users-filter-apply">Filter</button></div></div></form>
+  <div class="glass glass-pad" data-testid="users-table"><div class="table-responsive"><table class="table table-cv table-hover">
+    <thead><tr><th>User</th><th>Email</th><th>Department</th><th>Role</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for u in page %}
+      <tr data-testid="user-row-{{ u.username }}"><td><b>{{ u.get_full_name|default:u.username }}</b> <span class="small text-muted">@{{ u.username }}</span></td><td class="small">{{ u.email }}</td><td class="small">{{ u.profile.department|default:"—" }}</td>
+        <td>{% if u == user %}<span class="badge-cv badge-cyan">{{ u.profile.get_role_display }} (you)</span>{% else %}
+          <form method="post" action="{% url 'accounts:user_update' u.pk %}" class="d-flex gap-1">{% csrf_token %}<input type="hidden" name="action" value="role"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <select name="role" class="form-select form-select-sm" style="min-width:130px" data-testid="user-role-select-{{ u.username }}">{% for v, l in roles %}<option value="{{ v }}" {% if u.profile.role == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+            <button class="btn btn-ghost btn-sm" data-testid="user-role-save-{{ u.username }}"><i class="bi bi-check2"></i></button></form>{% endif %}</td>
+        <td>{% if u.is_active %}<span class="badge-cv badge-green">Active</span>{% else %}<span class="badge-cv badge-red">Disabled</span>{% endif %}</td>
+        <td class="text-end">{% if u != user %}<form method="post" action="{% url 'accounts:user_update' u.pk %}">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="btn btn-sm {% if u.is_active %}btn-ghost-danger{% else %}btn-ghost-success{% endif %}" data-testid="user-toggle-{{ u.username }}">{% if u.is_active %}Disable{% else %}Enable{% endif %}</button></form>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>{% include "includes/pagination.html" %}</div>
+</div>
+{% endblock %}

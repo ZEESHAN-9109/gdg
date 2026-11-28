@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete class{% endblock %}
+{% block content %}
+<div class="container-xl py-5"><div class="glass glass-pad mx-auto text-center" style="max-width:560px" data-testid="class-delete-confirm">
+  <div class="id-scanner mx-auto mb-3"><i class="bi bi-trash"></i></div>
+  <h1 class="h4">Delete “{{ session.subject }}”?</h1>
+  <p class="text-muted">{{ session.date|date:"l d M" }} · {{ session.start_time|time:"H:i" }}–{{ session.end_time|time:"H:i" }} · {{ session.classroom }}. Enrolled students will be notified.</p>
+  <form method="post" class="d-flex justify-content-center gap-2">{% csrf_token %}
+    <a href="{% url 'scheduler:class_edit' session.pk %}" class="btn btn-ghost">Keep it</a>
+    <button class="btn btn-ghost-danger" data-testid="class-delete-confirm-button"><i class="bi bi-trash"></i> Delete class</button>
+  </form>
+</div></div>
+{% endblock %}

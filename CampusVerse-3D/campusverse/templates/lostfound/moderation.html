@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Moderate reports{% endblock %}
+{% block content %}
+<div class="container-xl">
+  <div class="page-head"><span class="eyebrow">Administrator</span><h1>Lost &amp; found moderation</h1><p>Hide inappropriate or duplicate reports, restore them, or delete spam.</p></div>
+  <div class="filter-pills mb-3">
+    <a class="filter-pill {% if show == 'all' %}active{% endif %}" href="?show=all">All</a>
+    <a class="filter-pill {% if show == 'visible' %}active{% endif %}" href="?show=visible">Visible</a>
+    <a class="filter-pill {% if show == 'hidden' %}active{% endif %}" href="?show=hidden" data-testid="moderation-filter-hidden">Hidden</a>
+  </div>
+  <div class="glass glass-pad" data-testid="moderation-table"><div class="table-responsive"><table class="table table-cv table-hover">
+    <thead><tr><th>Item</th><th>Type</th><th>Reporter</th><th>Location</th><th>Claims</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in page %}
+      <tr data-testid="moderation-row-{{ r.pk }}"><td><a href="{{ r.get_absolute_url }}">{{ r.item_name }}</a></td><td><span class="badge-cv {% if r.kind == 'lost' %}badge-red{% else %}badge-green{% endif %}">{{ r.kind }}</span></td>
+        <td class="small">{{ r.reporter.username }}</td><td class="small">{{ r.building.code }}</td><td class="mono">{{ r.claims.all|length }}</td>
+        <td>{% if r.is_hidden %}<span class="badge-cv badge-amber">Hidden</span>{% else %}<span class="badge-cv badge-slate">{{ r.get_status_display }}</span>{% endif %}</td>
+        <td class="text-end"><form method="post" action="{% url 'lostfound:moderate' r.pk %}" class="d-inline-flex gap-1">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% if r.is_hidden %}<button name="action" value="unhide" class="btn btn-ghost btn-sm" data-testid="moderation-unhide-{{ r.pk }}">Unhide</button>{% else %}<button name="action" value="hide" class="btn btn-ghost btn-sm" data-testid="moderation-hide-{{ r.pk }}"><i class="bi bi-eye-slash"></i></button>{% endif %}
+          <button name="action" value="delete" class="btn btn-ghost-danger btn-sm" onclick="return confirm('Delete this report permanently?')" data-testid="moderation-delete-{{ r.pk }}"><i class="bi bi-trash"></i></button></form></td></tr>
+    {% empty %}<tr><td colspan="7" class="text-muted">Nothing to moderate.</td></tr>{% endfor %}</tbody>
+  </table></div>{% include "includes/pagination.html" %}</div>
+</div>
+{% endblock %}
